@@ -1,11 +1,12 @@
 repos:
+
 - repo: https://github.com/psf/black-pre-commit-mirror
-  rev: 26.10.1
+  rev: a5439e9af2ff9371297bb1a76a01b8ad17989b88  # frozen: 26.10.1
   hooks:
   - id: black
 
 - repo: https://github.com/pycqa/isort
-  rev: 10.0.0b3
+  rev: eb62da318ea543b82340f3d0a52bc0509c7e626e  # frozen: 10.0.0b3
   hooks:
   - id: isort
     args: [
@@ -15,17 +16,17 @@ repos:
     ]
 
 - repo: https://github.com/PyCQA/flake8
-  rev: 7.5.0
+  rev: 960c1d286190804104f7255b97da034446fdaac3  # frozen: 7.5.0
   hooks:
   - id: flake8
 
 - repo: https://github.com/codespell-project/codespell
-  rev: v2.4.3
+  rev: 57b21406f092110c18776e39b0bda50d37c945c8  # frozen: v2.4.3
   hooks:
   - id: codespell
 
 - repo: https://github.com/ansys/pre-commit-hooks
-  rev: v0.8.4
+  rev: 5040e1fffc2867225e12b55a15e11d207663f1a6  # frozen: v0.8.4
   hooks:
   - id: add-license-headers
     args:
@@ -40,7 +41,7 @@ repos:
 #     exclude: "tests/"
 
 - repo: https://github.com/pre-commit/mirrors-clang-format
-  rev: v23.1.5
+  rev: ce4bd7270237e95464b37d808b942f02785192c4  # frozen: v23.1.5
   hooks:
   - id: clang-format
     files: |
@@ -49,7 +50,7 @@ repos:
       )$
 
 - repo: https://github.com/pre-commit/pre-commit-hooks
-  rev: v6.0.0
+  rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c  # frozen: v6.0.0
   hooks:
   - id: check-merge-conflict
   - id: debug-statements
@@ -57,6 +58,6 @@ repos:
     exclude: '.*\.(cdb|rst|dat)$'
 
 - repo: https://github.com/python-jsonschema/check-jsonschema
-  rev: 0.40.0
+  rev: d1da4c0f8c655437c971dd11256394e34b4dbedd  # frozen: 0.40.0
   hooks:
     - id: check-github-workflows
