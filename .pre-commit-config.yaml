@@ -6,7 +6,7 @@ repos:
   - id: black
 
 - repo: https://github.com/pycqa/isort
-  rev: eb62da318ea543b82340f3d0a52bc0509c7e626e  # frozen: 10.0.0b3
+  rev: 322d268172060c5b55918ab64638a7a4e33914e4  # frozen: 10.0.0b4
   hooks:
   - id: isort
     args: [
@@ -41,7 +41,7 @@ repos:
 #     exclude: "tests/"
 
 - repo: https://github.com/pre-commit/mirrors-clang-format
-  rev: ce4bd7270237e95464b37d808b942f02785192c4  # frozen: v23.1.5
+  rev: 83fd2c08b5d8d02b304bb024983c775927ca13b3  # frozen: v23.1.8
   hooks:
   - id: clang-format
     files: |
