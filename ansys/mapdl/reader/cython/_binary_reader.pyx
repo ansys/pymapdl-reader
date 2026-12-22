@@ -502,7 +502,8 @@ def read_element_stress(filename, int64_t [::1] ele_ind_table,
             read_element_result(binfile, ele_ind_table[i] + ptr_off,
                                 PTR_ENS_IDX, nnode_elem, nitem,
                                 &ele_data_arr[c, 0], as_global)
-            c += nnode_elem
+        # Missing ENS records still occupy their element's output rows.
+        c += nnode_elem
 
     # this isn't collected automatically, must close manually
     del binfile
@@ -650,7 +651,7 @@ cdef inline int read_element_result(ifstream *binfile, int64_t ele_table,
                                     int nnode_elem, int nitem, double *arr,
                                     int as_global=1):
     """Populate array with results from a single element"""
-    cdef int i, j, k, c, nitems
+    cdef int i, j, k, c, nitems, source_nitem, copy_nitem
     cdef int [4096] pointers  # tmp array of pointers
     cdef int prec_flag, type_flag, size
     cdef int64_t ptr, eul_ptr
@@ -686,14 +687,32 @@ cdef inline int read_element_result(ifstream *binfile, int64_t ele_table,
         # if size < 0:
         #     raise MemoryError('Negative array size')
 
-        # copy to main array
-        if prec_flag:
-            for i in range(size):
-                arr[i] = <double>(<float*>tmp_data_buffer)[i]
+        if result_index == PTR_ENS_IDX:
+            # The ENS record can contain fewer or more components per node
+            # than the result header advertises. Preserve the caller's row
+            # stride and never copy beyond this element's output block.
+            if nnode_elem <= 0 or size % nnode_elem != 0:
+                return 1
+            source_nitem = size // nnode_elem
+            copy_nitem = min(source_nitem, nitem)
+            if prec_flag:
+                for i in range(nnode_elem):
+                    for j in range(copy_nitem):
+                        arr[i*nitem + j] = <double>(
+                            <float*>tmp_data_buffer)[i*source_nitem + j]
+            else:
+                for i in range(nnode_elem):
+                    for j in range(copy_nitem):
+                        arr[i*nitem + j] = (
+                            <double*>tmp_data_buffer)[i*source_nitem + j]
         else:
-            # EFFICIENCY WARNING: we don't need to copy here
-            for i in range(size):
-                arr[i] = (<double*>tmp_data_buffer)[i]
+            # Keep the layout of other element result records unchanged.
+            if prec_flag:
+                for i in range(size):
+                    arr[i] = <double>(<float*>tmp_data_buffer)[i]
+            else:
+                for i in range(size):
+                    arr[i] = (<double*>tmp_data_buffer)[i]
 
         # rotate out of element coordinate system
         if as_global and eul_ptr > 0 and result_index == PTR_ENS_IDX:  # or PTR_EEL_IDX

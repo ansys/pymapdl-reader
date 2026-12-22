@@ -525,6 +525,11 @@ void read_record_stream(ifstream *file, int64_t loc, void *arr, int *prec_flag,
 
   } else { // write directly to the array
     file->read((char *)arr, 4 * bufsize);
+    // Sparse decoders return scalar counts. Match that convention for an
+    // uncompressed double record, whose header counts 4-byte words.
+    if (!*type_flag && !*prec_flag) {
+      *size = bufsize / 2;
+    }
   }
 
   delete[] raw;
