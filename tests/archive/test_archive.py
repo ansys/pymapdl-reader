@@ -30,7 +30,7 @@ from pyvista import CellType
 from pyvista import examples as pyvista_examples
 
 from ansys.mapdl import reader as pymapdl_reader
-from ansys.mapdl.reader import _archive, archive, examples
+from ansys.mapdl.reader import _archive, _reader, archive, examples
 
 try:
     from pyvista import ImageData
@@ -555,3 +555,25 @@ class TestPathlibFilename:
     def test_filename_setter_string(self, pathlib_archive):
         with pytest.raises(AttributeError):
             pathlib_archive.filename = "dummy2"
+
+
+@pytest.mark.parametrize(
+    "fields, expected",
+    [
+        (("3300.0", "-124.75", "+25.5"), (3300.0, -124.75, 25.5)),
+        (("1.2500000000000E+02", "-2.5e-001", "3.5"), (125.0, -0.25, 3.5)),
+        (("12.5E+01", "", "-1.2500000000000E+00"), (125.0, 0.0, -1.25)),
+        (("7.5",), (7.5, 0.0, 0.0)),
+    ],
+)
+def test_nblock_coordinates(tmp_path, fields, expected):
+    """Read fixed-width coordinates with blank or omitted fields."""
+    path = tmp_path / "nodes.cdb"
+    coords = "".join(f"{value:>20}" for value in fields)
+    path.write_text(
+        "NBLOCK,6,SOLID,1,1\n(3i10,6e20.13)\n"
+        f"{1:10d}{0:10d}{0:10d}{coords}\n"
+        "N,R5.3,LOC,       -1,\n"
+    )
+    nodes = _reader.read(str(path))["nodes"]
+    np.testing.assert_allclose(nodes[0, :3], expected)
