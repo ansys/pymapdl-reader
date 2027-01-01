@@ -63,52 +63,43 @@ __inline int ans_strtod(char *raw, int fltsz, double *arr) {
     raw++;
   }
 
-  // either a number of a sign
-  if (*raw == '-') {
-    sign = -1;
+  if (i < fltsz && (*raw == '-' || *raw == '+')) {
+    sign = *raw == '-' ? -1 : 1;
     ++raw;
     ++i;
   }
 
-  // next value is always a number
-  double val = *raw++ - '0';
-  i++;
+  // A blank field is zero. Never consume digits from the next field.
+  double val = 0;
+  while (i < fltsz && *raw >= '0' && *raw <= '9') {
+    val = val * 10 + (*raw++ - '0');
+    ++i;
+  }
 
-  // next value is always a "."
-  raw++;
-  i++;
-
-  // Read through the rest of the number
-  double k = 0.1;
-  for (; i < fltsz; i++) {
-    if (*raw == 'e' || *raw == 'E') { // incredibly, can be lowercase
-      break;
-    } else if (*raw >= '0' && *raw <= '9') {
+  if (i < fltsz && *raw == '.') {
+    ++raw;
+    ++i;
+    double k = 0.1;
+    while (i < fltsz && *raw >= '0' && *raw <= '9') {
       val += (*raw++ - '0') * k;
       k *= 0.1;
+      ++i;
     }
   }
 
-  // Might have scientific notation left, for example:
-  // 1.0000000000000E-001
-  int evalue = 0;
-  int esign = 1;
-  if (*raw == 'e' || *raw == 'E') {
-    raw++; // skip "E"
-    // always a sign of some sort
-    if (*raw == '-') {
-      esign = -1;
+  if (i < fltsz && (*raw == 'e' || *raw == 'E')) {
+    ++raw;
+    ++i;
+    int esign = 1;
+    if (i < fltsz && (*raw == '-' || *raw == '+')) {
+      esign = *raw == '-' ? -1 : 1;
+      ++raw;
+      ++i;
     }
-    raw++;
-    i++;
-    i++; // skip E and sign
-    /* printf(" %d<%d ", i, fltsz); */
-    for (; i < fltsz; i++) {
-      // read to whitespace or end of the line
-      if (*raw == ' ' || *raw == '\r' || *raw == '\n') {
-        break;
-      }
+    double evalue = 0;
+    while (i < fltsz && *raw >= '0' && *raw <= '9') {
       evalue = evalue * 10 + (*raw++ - '0');
+      ++i;
     }
     val *= pow(10, esign * evalue);
   }
